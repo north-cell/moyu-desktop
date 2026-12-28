@@ -98,6 +98,7 @@ export interface WorkMetrics {
   workdaysInMonth: number
   dailyWage: number
   todayEarned: number
+  earningsPerMs: number
   monthEarned: number
   daysToPayday: number
   daysToFriday: number

@@ -128,6 +128,7 @@ export function calculateWorkMetrics(now: Date, config: AppConfig): WorkMetrics 
       status === 'working' || status === 'lunch' ? end - time : 0,
     effectiveElapsedMs, effectiveTotalWorkMs: total, progress,
     workdaysInMonth: monthDays, dailyWage: wage, todayEarned,
+    earningsPerMs: status === 'working' && total > 0 ? shiftWage / total : 0,
     monthEarned: completedDays * wage + (sameMonth ? todayEarned : 0),
     daysToPayday: daysToPayday(now, income.payday),
     daysToFriday: (5 - now.getDay() + 7) % 7,
