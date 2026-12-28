@@ -1,0 +1,33 @@
+{
+  "name": "moyu-desktop",
+  "version": "1.0.0",
+  "description": "打工人桌面倒计时与实时赚薪小组件",
+  "author": "Moyu Desktop",
+  "private": true,
+  "main": "out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "electron-vite build",
+    "pack": "npm run build && node -e \"require('electron')\" && electron-builder --win --dir",
+    "dist": "npm run build && node -e \"require('electron')\" && electron-builder --win"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.0.0",
+    "electron": "45.8.2",
+    "electron-builder": "^26.0.0",
+    "electron-vite": "^6.0.0",
+    "lucide-react": "^0.468.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwindcss": "^4.3.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.0.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,17 @@
+# Dependencies & build outputs
+node_modules/
+out/
+dist/
+.cache/
+*.log
+
+# Local planning, review & reference files
+plan.md
+验收清单.md
+ui示例/
+
+# Local environment & OS files
+.env
+.env.*
+.DS_Store
+Thumbs.db

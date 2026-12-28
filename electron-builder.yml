@@ -1,0 +1,18 @@
+appId: cn.moyu.desktop
+productName: 打工人摸鱼
+artifactName: Moyu-Desktop-${version}-win-${arch}.${ext}
+electronDist: node_modules/electron/dist
+directories:
+  output: dist
+  buildResources: resources
+files:
+  - out/**
+  - package.json
+extraResources:
+  - from: resources/icon.png
+    to: icon.png
+win:
+  target:
+    - portable
+  icon: resources/icon.ico
+  signExecutable: false
