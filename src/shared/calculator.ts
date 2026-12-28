@@ -119,6 +119,7 @@ export function calculateWorkMetrics(now: Date, config: AppConfig): WorkMetrics 
   const sameMonth = shiftDate.getMonth() === today.getMonth()
   const shiftWage = sameMonth ? wage : dailyWage(income, workdaysInMonth(shiftDate, schedule), total)
   const todayEarned = shiftWage * progress
+  const earningsPerMs = status === 'working' && total > 0 ? shiftWage / total : 0
   // An overnight shift belongs to its start date, including at the end of a month.
   const completedDays = workdaysInMonth(today, schedule, (sameMonth ? shiftDate : today).getDate() - 1)
 
@@ -128,8 +129,9 @@ export function calculateWorkMetrics(now: Date, config: AppConfig): WorkMetrics 
       status === 'working' || status === 'lunch' ? end - time : 0,
     effectiveElapsedMs, effectiveTotalWorkMs: total, progress,
     workdaysInMonth: monthDays, dailyWage: wage, todayEarned,
-    earningsPerMs: status === 'working' && total > 0 ? shiftWage / total : 0,
+    earningsPerMs,
     monthEarned: completedDays * wage + (sameMonth ? todayEarned : 0),
+    monthEarningsPerMs: sameMonth ? earningsPerMs : 0,
     daysToPayday: daysToPayday(now, income.payday),
     daysToFriday: (5 - now.getDay() + 7) % 7,
     nextRestDay: nextRestDay(now, schedule),

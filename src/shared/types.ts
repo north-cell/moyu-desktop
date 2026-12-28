@@ -100,6 +100,7 @@ export interface WorkMetrics {
   todayEarned: number
   earningsPerMs: number
   monthEarned: number
+  monthEarningsPerMs: number
   daysToPayday: number
   daysToFriday: number
   nextRestDay: { date: Date; days: number } | null
@@ -129,6 +130,7 @@ export interface ElectronAPI {
   clearBackgroundImage: () => Promise<AppConfig>
   openSettings: () => Promise<void>
   closeSettings: () => Promise<void>
+  onWindowVisibilityChanged: (callback: (visible: boolean) => void) => () => void
   focusWidget: () => Promise<void>
   setWidgetPosition: (x: number, y: number) => void
   getWidgetPosition: () => Promise<{ x: number; y: number }>

@@ -1,6 +1,9 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { AppConfig, ElectronAPI } from '../shared/types'
 
+let windowVisible = false
+ipcRenderer.on('window:visibility', (_event, visible: boolean) => { windowVisible = visible })
+
 const api: ElectronAPI = {
   getConfig: () => ipcRenderer.invoke('config:get'),
   updateConfig: patch => ipcRenderer.invoke('config:update', patch),
@@ -18,6 +21,12 @@ const api: ElectronAPI = {
   clearBackgroundImage: () => ipcRenderer.invoke('background:clear'),
   openSettings: () => ipcRenderer.invoke('window:openSettings'),
   closeSettings: () => ipcRenderer.invoke('window:closeSettings'),
+  onWindowVisibilityChanged: callback => {
+    const listener = (_event: Electron.IpcRendererEvent, visible: boolean) => callback(visible)
+    ipcRenderer.on('window:visibility', listener)
+    callback(windowVisible)
+    return () => ipcRenderer.removeListener('window:visibility', listener)
+  },
   focusWidget: () => ipcRenderer.invoke('window:focusWidget'),
   setWidgetPosition: (x, y) => ipcRenderer.send('window:setWidgetPosition', x, y),
   getWidgetPosition: () => ipcRenderer.invoke('window:getWidgetPosition'),

@@ -12,6 +12,7 @@ const webPreferences: BrowserWindowConstructorOptions['webPreferences'] = {
   nodeIntegration: false,
   sandbox: true,
   spellcheck: false,
+  backgroundThrottling: false,
 }
 
 function matchingWorkArea(bounds: WidgetBounds) {
@@ -53,7 +54,7 @@ export class Windows {
       show: false, transparent: true, frame: false, hasShadow: false, resizable: false,
       maximizable: false, fullscreenable: false, skipTaskbar: true, backgroundColor: '#00000000',
       alwaysOnTop: config.window.alwaysOnTop, icon,
-      webPreferences: { ...webPreferences, backgroundThrottling: false },
+      webPreferences,
     })
     this.applyBounds(initial.bounds, this.widget.getBounds())
     this.widget.on('close', event => {
@@ -75,6 +76,17 @@ export class Windows {
   private load(window: BrowserWindow, route: 'widget' | 'settings') {
     window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
     window.webContents.on('will-navigate', event => event.preventDefault())
+    // With background throttling disabled, document.hidden does not reflect native window visibility.
+    const publishVisibility = () => {
+      if (!window.webContents.isDestroyed()) {
+        window.webContents.send('window:visibility', window.isVisible() && !window.isMinimized())
+      }
+    }
+    window.webContents.on('did-finish-load', publishVisibility)
+    window.on('show', publishVisibility)
+    window.on('hide', publishVisibility)
+    window.on('minimize', publishVisibility)
+    window.on('restore', publishVisibility)
     const load = devUrl ? window.loadURL(`${devUrl}#/${route}`) :
       window.loadFile(join(__dirname, '../renderer/index.html'), { hash: `/${route}` })
     void load.catch(error => console.error('窗口加载失败', error))
