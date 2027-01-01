@@ -42,9 +42,7 @@
 
 ### 方式一：运行免安装便携版（推荐）
 
-如果你已构建或从发布页下载了便携版可执行文件 `Moyu-Desktop-1.0.0-win-x64.exe`：
-
-1. 直接双击运行 `Moyu-Desktop-1.0.0-win-x64.exe`（无需安装）。
+1. 从 [GitHub 最新发布页](https://github.com/north-cell/moyu-desktop/releases/latest) 下载 Windows x64 便携版 `.exe`，双击运行（无需安装）。
 2. **首次启动**会同时打开 **桌面悬浮小组件** 和 **设置窗口**。
 3. 在右侧「基础设置」中填入你的工作日、上下班时间、午休时间、发薪日与收入金额，点击底部「完成」即可收起设置窗口，仅保留桌面小组件。
 
@@ -82,7 +80,7 @@ npm run dev
 | `npm test` | 运行 Vitest 单元测试（计算引擎、配置存储、窗口缩放几何等） |
 | `npm run build` | 编译主进程、预加载脚本与渲染进程产物到 `out/` |
 | `npm run pack` | 生成未打包的 Windows 目录版到 `dist/win-unpacked/` |
-| `npm run dist` | 打包 Windows x64 免安装便携版 `dist/Moyu-Desktop-1.0.0-win-x64.exe` |
+| `npm run dist` | 打包 Windows x64 免安装便携版 `dist/Moyu-Desktop-<版本>-win-x64.exe` |
 
 ---
 
