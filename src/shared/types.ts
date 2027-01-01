@@ -1,7 +1,8 @@
 export type WorkdayPreset = 'daily' | 'double' | 'single' | 'alternate' | 'custom'
 export type IncomeType = 'monthly' | 'daily' | 'hourly' | 'yearly'
 export type WidgetStyleId = 'classic' | 'compact' | 'progress'
-export type DisplayFieldKey = 'payday' | 'friday' | 'holiday' | 'income' | 'monthIncome'
+export type DisplayFieldKey = 'payday' | 'friday' | 'holiday' | 'income' | 'monthIncome' | 'anniversary'
+export type AnniversaryMode = 'auto' | 'yearly'
 export type WorkStatus = 'rest' | 'before_work' | 'working' | 'lunch' | 'off_work'
 
 export interface WidgetBounds {
@@ -27,6 +28,17 @@ export interface CustomHoliday {
   repeatYearly: boolean
 }
 
+export interface AnniversaryConfig {
+  name: string
+  date: string
+  mode: AnniversaryMode
+}
+
+export interface AnniversaryMetrics extends AnniversaryConfig {
+  days: number
+  kind: 'past' | 'today' | 'future'
+}
+
 export interface AppConfig {
   version: number
   schedule: {
@@ -42,6 +54,7 @@ export interface AppConfig {
     lunchEnd: string
   }
   income: { payday: number; type: IncomeType; amount: number }
+  anniversary: AnniversaryConfig
   appearance: {
     widgetStyle: WidgetStyleId
     displayFields: DisplayFieldKey[]
@@ -105,6 +118,7 @@ export interface WorkMetrics {
   daysToFriday: number
   nextRestDay: { date: Date; days: number } | null
   nextHoliday: HolidayCountdown
+  anniversary: AnniversaryMetrics
 }
 
 export interface AvatarUpload {

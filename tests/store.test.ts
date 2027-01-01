@@ -94,12 +94,29 @@ describe('本地配置', () => {
     expect(store.updateFromRenderer({ appearance: { frostedGlass: true } }).appearance.backgroundOpacity).toBe(0.6)
   })
 
-  it('支持切换今日赚与本月赚显示内容并过滤无效字段', () => {
+  it('支持切换今日赚、本月赚与纪念日显示内容并过滤无效字段', () => {
     const store = new ConfigStore(profile())
     expect(store.current.appearance.displayFields).toEqual(['payday', 'friday', 'holiday', 'income', 'monthIncome'])
     const updated = store.updateFromRenderer({
-      appearance: { displayFields: ['monthIncome', 'income', 'invalid' as never] },
+      appearance: { displayFields: ['anniversary', 'monthIncome', 'income', 'invalid' as never] },
     })
-    expect(updated.appearance.displayFields).toEqual(['income', 'monthIncome'])
+    expect(updated.appearance.displayFields).toEqual(['income', 'monthIncome', 'anniversary'])
+  })
+
+  it('校验并持久化纪念日配置，非法值自动回退', () => {
+    const directory = profile()
+    const store = new ConfigStore(directory)
+    const updated = store.updateFromRenderer({
+      anniversary: { name: '  在一起的每一天很长很长  ', date: '2024-05-20', mode: 'yearly' },
+    })
+    expect(updated.anniversary).toEqual({ name: '在一起的每一天很长很', date: '2024-05-20', mode: 'yearly' })
+    expect(new ConfigStore(directory).current.anniversary).toEqual(updated.anniversary)
+
+    const fallback = store.updateFromRenderer({
+      anniversary: { name: '   ', date: '2025-02-29', mode: 'bad' as never },
+    })
+    expect(fallback.anniversary.name).toBe('纪念日')
+    expect(fallback.anniversary.mode).toBe('auto')
+    expect(fallback.anniversary.date).not.toBe('2025-02-29')
   })
 })

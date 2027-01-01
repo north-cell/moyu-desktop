@@ -32,8 +32,9 @@ export const PRESET_DAYS = {
 }
 
 export const DISPLAY_FIELDS: Record<DisplayFieldKey, string> = {
-  payday: '发薪日', friday: '距离周五', holiday: '下一个节日', income: '今日赚', monthIncome: '本月赚',
+  payday: '发薪日', friday: '距离周五', holiday: '下一个节日', income: '今日赚', monthIncome: '本月赚', anniversary: '纪念日',
 }
+export const DEFAULT_DISPLAY_FIELDS: DisplayFieldKey[] = ['payday', 'friday', 'holiday', 'income', 'monthIncome']
 
 export const BACKGROUND_COLORS = [
   ['纯白', '#FFFFFF'], ['暖黄', '#FFB800'], ['珊瑚红', '#FF4D4F'], ['深咖', '#4A3F35'],
@@ -63,8 +64,9 @@ export function defaultConfig(now = new Date()): AppConfig {
       lunchBreakEnabled: false, lunchStart: '12:00', lunchEnd: '13:30',
     },
     income: { payday: 10, type: 'monthly', amount: 3800 },
+    anniversary: { name: '纪念日', date: dateKey(now), mode: 'auto' },
     appearance: {
-      widgetStyle: 'classic', displayFields: Object.keys(DISPLAY_FIELDS) as DisplayFieldKey[],
+      widgetStyle: 'classic', displayFields: [...DEFAULT_DISPLAY_FIELDS],
       selectedAvatarId: BUILTIN_AVATARS[0].id, avatars: [...BUILTIN_AVATARS],
       avatarScale: 1, avatarFlipX: false, backgroundType: 'color',
       backgroundColor: '#FFFFFF', backgroundImageUrl: null, backgroundImageFileName: null,

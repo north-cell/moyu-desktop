@@ -33,6 +33,7 @@ export function normalizeConfig(raw: unknown): AppConfig {
   const input = fields(raw)
   const schedule = fields(input.schedule)
   const income = fields(input.income)
+  const anniversary = fields(input.anniversary)
   const appearance = fields(input.appearance)
   const window = fields(input.window)
   const avatars = [...BUILTIN_AVATARS]
@@ -89,6 +90,11 @@ export function normalizeConfig(raw: unknown): AppConfig {
       payday: Math.round(bounded(income.payday, base.income.payday, 1, 31)),
       type: choose(income.type, ['monthly', 'daily', 'hourly', 'yearly'], base.income.type),
       amount: Math.round(bounded(income.amount, base.income.amount, 0, 999_999_999.99) * 100) / 100,
+    },
+    anniversary: {
+      name: shortName(anniversary.name, 10) || base.anniversary.name,
+      date: isDateKey(anniversary.date) ? anniversary.date : base.anniversary.date,
+      mode: choose(anniversary.mode, ['auto', 'yearly'], base.anniversary.mode),
     },
     appearance: {
       widgetStyle: choose(appearance.widgetStyle, Object.keys(WIDGET_STYLES) as AppConfig['appearance']['widgetStyle'][], base.appearance.widgetStyle),
@@ -155,6 +161,7 @@ export class ConfigStore {
       ...previous, ...patch,
       schedule: { ...previous.schedule, ...patch.schedule },
       income: { ...previous.income, ...patch.income },
+      anniversary: { ...previous.anniversary, ...patch.anniversary },
       appearance: { ...previous.appearance, ...patch.appearance },
       window: { ...previous.window, ...patch.window },
     })
@@ -176,7 +183,7 @@ export class ConfigStore {
       appearance.backgroundOpacity = 0.78
     }
     return this.update({
-      schedule: patch.schedule, income: patch.income, appearance, customHolidays: patch.customHolidays ?? this.current.customHolidays,
+      schedule: patch.schedule, income: patch.income, anniversary: patch.anniversary, appearance, customHolidays: patch.customHolidays ?? this.current.customHolidays,
       window: { ...patch.window, x: this.current.window.x, y: this.current.window.y },
     })
   }

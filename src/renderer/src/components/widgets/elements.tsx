@@ -43,15 +43,20 @@ export function Progress({ config, metrics, overview }: WidgetProps & { overview
 }
 
 export function details(metrics: WorkMetrics): Record<DisplayFieldKey, { label: string; value: string; unit: string; summary: string }> {
-  const { daysToPayday, daysToFriday, nextHoliday, todayEarned, monthEarned } = metrics
+  const { daysToPayday, daysToFriday, nextHoliday, todayEarned, monthEarned, anniversary } = metrics
   const todayMoney = todayEarned.toFixed(3)
   const monthMoney = monthEarned.toFixed(2)
+  const anniversaryDate = anniversary.date.replace(/-/g, '.')
+  const anniversaryDetail = anniversary.kind === 'today'
+    ? { label: anniversary.name, value: '今天', unit: anniversaryDate, summary: `${anniversary.name} 今天` }
+    : { label: anniversary.name, value: String(anniversary.days), unit: anniversaryDate, summary: `${anniversary.name} ${anniversary.days}天` }
   return {
     payday: { label: '发薪', value: String(daysToPayday), unit: '天', summary: `发薪 ${daysToPayday}天` },
     friday: { label: '周五', value: String(daysToFriday), unit: '天', summary: `周五 ${daysToFriday}天` },
     holiday: { label: nextHoliday.name, value: String(nextHoliday.days), unit: '天', summary: `${nextHoliday.name} ${nextHoliday.days}天` },
     income: { label: '今日赚', value: todayMoney, unit: '¥', summary: `今日赚 ¥${todayMoney}` },
     monthIncome: { label: '本月赚', value: monthMoney, unit: '¥', summary: `本月赚 ¥${monthMoney}` },
+    anniversary: anniversaryDetail,
   }
 }
 
@@ -59,10 +64,12 @@ export function Summary({ config, metrics, compact = false }: WidgetProps & { co
   const { displayFields } = config.appearance
   const info = details(metrics)
   const keys: DisplayFieldKey[] = compact
-    ? (['income', 'monthIncome', 'payday', 'friday', 'holiday'] as const).filter(key => displayFields.includes(key)).slice(0, 2)
+    ? (['income', 'monthIncome', 'anniversary', 'payday', 'friday', 'holiday'] as const).filter(key => displayFields.includes(key)).slice(0, 2)
     : displayFields
   if (!keys.length) return null
-  return <div className={`widget-summaries${!compact && keys.length >= 5 ? ' widget-summaries-dense' : ''}`}>
+  const densityClass = !compact && keys.length >= 6 ? ' widget-summaries-wrap'
+    : !compact && keys.length >= 5 ? ' widget-summaries-dense' : ''
+  return <div className={`widget-summaries${densityClass}`}>
     {keys.map(key => <span className="widget-summary" key={key} title={info[key].summary}>{info[key].summary}</span>)}
   </div>
 }

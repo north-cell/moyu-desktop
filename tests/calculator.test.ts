@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calculateWorkMetrics, dailyWage, daysToPayday, formatCountdown, isWorkday, nextRestDay, workdaysInMonth, workInterval } from '../src/shared/calculator'
+import { calculateAnniversary, calculateWorkMetrics, dailyWage, daysToPayday, formatCountdown, isWorkday, nextRestDay, workdaysInMonth, workInterval } from '../src/shared/calculator'
 import { defaultConfig } from '../src/shared/defaults'
 import { upcomingHolidays } from '../src/shared/holidays'
 import type { IncomeType, WorkdayPreset } from '../src/shared/types'
@@ -165,5 +165,31 @@ describe('发薪日、周五与节假日', () => {
     expect(upcomingHolidays(at('2027-01-04'), custom).slice(0, 2).map(holiday => holiday.name)).toEqual(['周年', '纪念日'])
     expect(upcomingHolidays(at('2027-01-04'), custom, at('2027-12-31')).some(holiday => holiday.customId === 'leap')).toBe(false)
     expect(upcomingHolidays(at('2028-02-01'), custom)[0].customId).toBe('leap')
+  })
+})
+
+describe('纪念日计算', () => {
+  it('智能正/倒计时区分过去、当天与未来日期', () => {
+    expect(calculateAnniversary(at('2027-01-01'), { name: '入职', date: '2026-01-01', mode: 'auto' }))
+      .toMatchObject({ name: '入职', days: 365, kind: 'past' })
+    expect(calculateAnniversary(at('2027-01-01'), { name: '纪念日', date: '2027-01-01', mode: 'auto' }))
+      .toMatchObject({ days: 0, kind: 'today' })
+    expect(calculateAnniversary(at('2027-01-01'), { name: '目标日', date: '2027-01-11', mode: 'auto' }))
+      .toMatchObject({ days: 10, kind: 'future' })
+  })
+
+  it('每年周年倒数支持今年未到、当天、今年已过、未来起点与闰日收缩', () => {
+    expect(calculateAnniversary(at('2027-01-01'), { name: '在一起', date: '2024-05-20', mode: 'yearly' }))
+      .toMatchObject({ days: 139, kind: 'future' })
+    expect(calculateAnniversary(at('2027-05-20'), { name: '在一起', date: '2024-05-20', mode: 'yearly' }))
+      .toMatchObject({ days: 0, kind: 'today' })
+    expect(calculateAnniversary(at('2027-06-01'), { name: '在一起', date: '2024-05-20', mode: 'yearly' }))
+      .toMatchObject({ days: 354, kind: 'future' })
+    expect(calculateAnniversary(at('2027-01-01'), { name: '未来周年', date: '2028-05-20', mode: 'yearly' }))
+      .toMatchObject({ days: 505, kind: 'future' })
+    expect(calculateAnniversary(at('2027-01-01'), { name: '闰日', date: '2024-02-29', mode: 'yearly' }))
+      .toMatchObject({ days: 58, kind: 'future' })
+    expect(calculateAnniversary(at('2028-01-01'), { name: '闰日', date: '2024-02-29', mode: 'yearly' }))
+      .toMatchObject({ days: 59, kind: 'future' })
   })
 })

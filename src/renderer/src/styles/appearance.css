@@ -1,4 +1,11 @@
- .display-pills { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+.display-row { padding: 4px 0; }
+.display-pills { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+.anniversary-editor { display: flex; flex-direction: column; gap: 4px; padding: 6px 0; }
+.anniversary-inputs { min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
+.anniversary-name { width: 96px; border: 0; padding: 0 10px; }
+.anniversary-date { width: 128px; border: 0; padding: 0 9px; }
+.anniversary-date::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .6; }
+.anniversary-sub-label { color: var(--muted); }
 .info-tip { color: #9198a4; display: inline-flex; margin-left: -3px; }
 .avatar-manager { position: relative; }
 .avatar-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }

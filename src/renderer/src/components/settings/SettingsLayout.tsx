@@ -50,7 +50,9 @@ export function SettingsLayout({ config, metrics, now, update, error }: {
       </header>
       <div ref={rightContent} className="settings-scroll" role="tabpanel" aria-labelledby={`${tab}-tab`}>
         {tab === 'basic' ? <BasicSettingsTab config={config} metrics={metrics} now={now} update={update} />
-          : <AppearanceTab appearance={config.appearance} update={appearance => update({ appearance })} />}
+          : <AppearanceTab appearance={config.appearance} anniversary={config.anniversary}
+            update={appearance => update({ appearance })}
+            updateAnniversary={anniversary => update({ anniversary })} />}
       </div>
       <footer className="settings-footer">
         {error && <p className="inline-error" role="alert">{error}</p>}

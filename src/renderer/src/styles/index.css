@@ -126,6 +126,12 @@ button { transition: background-color .14s, color .14s, border-color .14s; }
 .classic-avatar img { max-width: none; width: 140px; height: 140px; }
 .classic-details { display: flex; align-items: stretch; gap: 8px; margin-top: 9px; }
 .classic-details-dense { gap: 5px; }
+.classic-details-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px 5px;
+  margin-top: 7px;
+}
 .classic-stat {
   display: flex;
   flex-direction: column;
@@ -143,12 +149,26 @@ button { transition: background-color .14s, color .14s, border-color .14s; }
   text-align: center;
 }
 .classic-details-dense .classic-stat { flex: .82 1 0; padding: 7px 2px 6px; font-size: 11px; }
+.classic-details-dense .classic-stat-date { flex: 1.05 1 0; }
 .classic-details-dense .classic-stat-wide { flex: 1.27 1 0; }
+.classic-details-grid .classic-stat { min-height: 32px; padding: 3px 4px; border-radius: 9px; font-size: 10px; gap: 1px; }
+.classic-stat-line {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px;
+  max-width: 100%;
+  min-width: 0;
+}
 .classic-stat span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .83; }
 .classic-stat span.long-label { font-size: 10px; }
+.classic-stat span.date-unit { font-size: 9.5px; letter-spacing: -.03em; }
+.classic-details-grid .classic-stat span.date-unit { font-size: 8.5px; letter-spacing: -.04em; }
 .classic-stat strong { font-size: 15px; font-weight: 700; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .classic-stat strong.medium-number { font-size: 12.5px; }
 .classic-stat strong.long-number { font-size: 11px; }
+.classic-details-grid .classic-stat strong { font-size: 12px; }
+.classic-details-grid .classic-stat strong.long-number { font-size: 10.5px; }
 .widget-compact { display: flex; align-items: center; padding: 11px 13px 11px 16px; gap: 6px; border-radius: 18px; }
 .compact-copy { flex: 1; min-width: 0; }
 .compact-header { position: relative; }
@@ -159,6 +179,7 @@ button { transition: background-color .14s, color .14s, border-color .14s; }
 .status-dot { position: absolute; width: 7px; height: 7px; top: 6px; left: 55px; border-radius: 50%; background: var(--status); }
 .widget-summaries { display: flex; gap: 5px; align-items: center; min-width: 0; margin-top: 7px; }
 .widget-summaries-dense { gap: 4px; }
+.widget-summaries-wrap { flex-wrap: wrap; gap: 4px 5px; }
 .widget-summary {
   white-space: nowrap;
   overflow: hidden;
@@ -172,6 +193,7 @@ button { transition: background-color .14s, color .14s, border-color .14s; }
   min-width: 0;
 }
 .widget-summaries-dense .widget-summary { font-size: 10px; padding: 3px 6px 4px; }
+.widget-summaries-wrap .widget-summary { font-size: 10px; padding: 2px 7px 3px; line-height: 1.2; }
 .widget-progress { display: flex; flex-direction: column; justify-content: center; padding: 13px 19px 15px; }
 .progress-widget-main { display: flex; justify-content: space-between; align-items: center; }
 .progress-widget-status {
@@ -194,6 +216,7 @@ button { transition: background-color .14s, color .14s, border-color .14s; }
 .widget-progress .progress-labels strong { font-weight: 650; color: inherit; }
 .widget-progress .progress-track { height: 6px; }
 .widget-progress .widget-summaries { margin-top: 9px; }
+.widget-progress .widget-summaries-wrap { margin-top: 6px; }
 .widget-tools {
   position: absolute;
   top: 8px;

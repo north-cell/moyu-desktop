@@ -1,13 +1,36 @@
-import { ChevronDown, CircleAlert, Grid2X2, ImageIcon, Palette, Plus, Trash2, Type } from 'lucide-react'
+import { ChevronDown, CircleAlert, Grid2X2, Heart, ImageIcon, Palette, Plus, Trash2, Type } from 'lucide-react'
 import { useState } from 'react'
 import { BACKGROUND_COLORS, DISPLAY_FIELDS, FONT_COLORS, FONTS } from '../../../../shared/defaults'
-import type { AppConfig, DisplayFieldKey } from '../../../../shared/types'
+import type { AnniversaryConfig, AppConfig, DisplayFieldKey } from '../../../../shared/types'
 import { AvatarManager } from './AvatarManager'
 import { Label, Range, Swatches, Switch } from './controls'
 
 type Appearance = AppConfig['appearance']
 
-export function AppearanceTab({ appearance, update }: { appearance: Appearance; update: (patch: Partial<Appearance>) => void }) {
+function AnniversaryName({ name, onChange }: { name: string; onChange: (value: string) => void }) {
+  const [draft, setDraft] = useState<string | null>(null)
+  return <input className="control anniversary-name" aria-label="纪念日名称" placeholder="纪念日" maxLength={10}
+    value={draft ?? name}
+    onFocus={() => setDraft(name)}
+    onBlur={() => {
+      const trimmed = draft?.trim()
+      onChange(trimmed || '纪念日')
+      setDraft(null)
+    }}
+    onChange={event => {
+      const value = Array.from(event.currentTarget.value).slice(0, 10).join('')
+      setDraft(value)
+      const trimmed = value.trim()
+      if (trimmed) onChange(trimmed)
+    }} />
+}
+
+export function AppearanceTab({ appearance, anniversary, update, updateAnniversary }: {
+  appearance: Appearance
+  anniversary: AnniversaryConfig
+  update: (patch: Partial<Appearance>) => void
+  updateAnniversary: (patch: Partial<AnniversaryConfig>) => void
+}) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -42,6 +65,26 @@ export function AppearanceTab({ appearance, update }: { appearance: Appearance; 
             aria-pressed={appearance.displayFields.includes(id as DisplayFieldKey)} onClick={() => toggleField(id as DisplayFieldKey)}>{name}</button>)}
         </div>
       </div>
+      {appearance.displayFields.includes('anniversary') && <div className="anniversary-editor divided">
+        <div className="setting-row compact-row">
+          <Label icon={Heart}>纪念日设置</Label>
+          <div className="inline-controls anniversary-inputs">
+            <AnniversaryName name={anniversary.name} onChange={name => updateAnniversary({ name })} />
+            <input className="control anniversary-date" type="date" aria-label="纪念日日期"
+              min="1900-01-01" max="9999-12-31" value={anniversary.date}
+              onChange={event => { if (event.currentTarget.value) updateAnniversary({ date: event.currentTarget.value }) }} />
+          </div>
+        </div>
+        <div className="setting-row compact-row">
+          <span className="anniversary-sub-label">计时方式</span>
+          <div className="inline-controls" role="group" aria-label="纪念日计时方式">
+            <button className="pill" type="button" aria-pressed={anniversary.mode === 'auto'}
+              onClick={() => updateAnniversary({ mode: 'auto' })}>智能正/倒计时</button>
+            <button className="pill" type="button" aria-pressed={anniversary.mode === 'yearly'}
+              onClick={() => updateAnniversary({ mode: 'yearly' })}>每年周年倒数</button>
+          </div>
+        </div>
+      </div>}
       <AvatarManager appearance={appearance} update={update} />
     </section>
     <section className="settings-card" aria-label="背景设置">

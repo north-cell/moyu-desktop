@@ -1,7 +1,7 @@
 import { PRESET_DAYS } from './defaults'
 import { addDays, daysBetween, mondayOf, parseDate } from './dates'
 import { officialWorkOverride, upcomingHolidays } from './holidays'
-import type { AppConfig, WorkMetrics, WorkStatus } from './types'
+import type { AnniversaryConfig, AnniversaryMetrics, AppConfig, WorkMetrics, WorkStatus } from './types'
 
 type Schedule = AppConfig['schedule']
 const HOUR = 3_600_000
@@ -60,6 +60,27 @@ export function daysToPayday(now: Date, payday: number): number {
   }
   const days = daysBetween(now, target(now.getMonth()))
   return days >= 0 ? days : daysBetween(now, target(now.getMonth() + 1))
+}
+
+export function calculateAnniversary(now: Date, anniversary: AnniversaryConfig): AnniversaryMetrics {
+  const target = parseDate(anniversary.date)
+  const diff = daysBetween(target, now)
+  if (anniversary.mode === 'yearly' && diff >= 0) {
+    const month = target.getMonth()
+    const day = target.getDate()
+    const occurrence = (year: number) => {
+      const last = new Date(year, month + 1, 0).getDate()
+      return new Date(year, month, Math.min(day, last))
+    }
+    const thisYear = daysBetween(now, occurrence(now.getFullYear()))
+    const days = thisYear >= 0 ? thisYear : daysBetween(now, occurrence(now.getFullYear() + 1))
+    return { ...anniversary, days, kind: days === 0 ? 'today' : 'future' }
+  }
+  return {
+    ...anniversary,
+    days: Math.abs(diff),
+    kind: diff === 0 ? 'today' : diff > 0 ? 'past' : 'future',
+  }
 }
 
 export function nextRestDay(now: Date, schedule: Schedule): WorkMetrics['nextRestDay'] {
@@ -136,6 +157,7 @@ export function calculateWorkMetrics(now: Date, config: AppConfig): WorkMetrics 
     daysToFriday: (5 - now.getDay() + 7) % 7,
     nextRestDay: nextRestDay(now, schedule),
     nextHoliday: upcomingHolidays(now, config.customHolidays)[0],
+    anniversary: calculateAnniversary(now, config.anniversary),
   }
 }
 
